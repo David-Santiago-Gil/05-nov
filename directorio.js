@@ -3,7 +3,10 @@ const readline = require('readline');
 
 const NOMBRE_ARCHIVO = "agenda.txt";
 
-// Configuración para leer la entrada del usuario en la consola
+// ==========================================================
+// 1. Configuración de Lectura (Readline)
+// ==========================================================
+
 const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout
@@ -17,6 +20,21 @@ const rl = readline.createInterface({
 function preguntar(query) {
     return new Promise(resolve => rl.question(query, resolve));
 }
+
+// ==========================================================
+// 2. Carga de Módulos Adaptados (Ejercicios 1 a 5)
+// ==========================================================
+
+// Estos módulos ahora exportan una función 'run'
+const uno = require('./uno.js'); 
+const dos = require('./dos.js'); 
+const tres = require('./tres.js'); 
+const cuatro = require('./cuatro.js'); 
+const cinco = require('./cinco.js'); 
+
+// ==========================================================
+// 3. Funciones de Agenda (Se mantienen)
+// ==========================================================
 
 /**
  * Guarda los contactos iniciales en el archivo agenda.txt.
@@ -91,7 +109,6 @@ function verAgenda() {
     try {
         const data = fs.readFileSync(NOMBRE_ARCHIVO, 'utf-8');
         console.log("\n--- Tu agenda completa ---");
-        // Filtra líneas vacías que puedan haber quedado
         const contenidoLimpio = data.split('\n').filter(linea => linea.trim() !== '').join('\n');
         console.log(contenidoLimpio);
     } catch (e) {
@@ -139,7 +156,6 @@ async function modificarContacto() {
         if (!encontrado) {
             console.log(`No se encontró un contacto con el término '${terminoModificar}'.`);
         } else {
-            // Escribir todas las líneas de nuevo
             fs.writeFileSync(NOMBRE_ARCHIVO, nuevasLineas.join('\n') + '\n', 'utf-8');
         }
     } catch (e) {
@@ -164,7 +180,6 @@ async function eliminarContacto() {
         let nuevasLineas = [];
 
         for (const linea of lineas) {
-            // Solo agrega la línea si NO contiene el término a eliminar y no está vacía
             if (!linea.includes(terminoEliminar) && linea.trim() !== '') {
                 nuevasLineas.push(linea.trim());
             } else if (linea.includes(terminoEliminar)) {
@@ -173,7 +188,6 @@ async function eliminarContacto() {
         }
         
         if (encontrado) {
-            // Escribir solo las líneas no eliminadas
             fs.writeFileSync(NOMBRE_ARCHIVO, nuevasLineas.join('\n') + '\n', 'utf-8');
             console.log(`El contacto con el término '${terminoEliminar}' ha sido eliminado.`);
         } else {
@@ -188,9 +202,10 @@ async function eliminarContacto() {
     }
 }
 
-/**
- * Función principal del programa.
- */
+// ==========================================================
+// 4. Función Principal (Main)
+// ==========================================================
+
 async function main() {
     guardarContactosIniciales();
     
@@ -200,6 +215,12 @@ async function main() {
         console.log("2. Ver toda la agenda");
         console.log("3. Modificar un contacto");
         console.log("4. Eliminar un contacto");
+        console.log("------------------------");
+        console.log("5. Ejecutar Ejercicio 1 (Calcular Edad)");
+        console.log("6. Ejecutar Ejercicio 2 (Clases/OOP)");
+        console.log("7. Ejecutar Ejercicio 3 (Conversor de Moneda)"); // Nuevo 3
+        console.log("8. Ejecutar Ejercicio 4 (Lista Interactiva)");  // Nuevo 4
+        console.log("9. Ejecutar Ejercicio 5 (Fetch API)");          // Fetch
         console.log("Escribe 'salir' para terminar");
         
         const choice = (await preguntar("Elige una opción: ")).trim().toLowerCase();
@@ -217,14 +238,30 @@ async function main() {
             case '4':
                 await eliminarContacto();
                 break;
+            case '5':
+                await uno.run(rl); 
+                break;
+            case '6':
+                dos.run(); 
+                break;
+            case '7':
+                await tres.run(rl); 
+                break;
+            case '8':
+                await cuatro.run(rl); 
+                break;
+            case '9':
+                await cinco.run(); 
+                break;
             case 'salir':
                 console.log("¡Hasta luego!");
-                rl.close(); // Cierra la interfaz de lectura
-                return; // Termina la función main
+                rl.close();
+                return;
             default:
                 console.log("Opción no válida. Intenta de nuevo.");
         }
     }
 }
 
+// Iniciar la aplicación
 main();
